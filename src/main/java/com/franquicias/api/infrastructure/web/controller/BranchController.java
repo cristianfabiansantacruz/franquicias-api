@@ -7,6 +7,8 @@ import com.franquicias.api.infrastructure.web.dto.BranchResponse;
 import com.franquicias.api.infrastructure.web.dto.CreateBranchRequest;
 import com.franquicias.api.infrastructure.web.dto.UpdateNameRequest;
 import com.franquicias.api.infrastructure.web.mapper.BranchDtoMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Sucursales")
 @RestController
 @RequestMapping("/api/franchises/{franchiseId}/branches")
 class BranchController {
@@ -33,6 +36,7 @@ class BranchController {
 		this.branchService = branchService;
 	}
 
+	@Operation(summary = "Agregar una sucursal")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	Mono<BranchResponse> add(@PathVariable UUID franchiseId, @Valid @RequestBody CreateBranchRequest request) {
@@ -41,6 +45,7 @@ class BranchController {
 			.map(BranchDtoMapper::toResponse);
 	}
 
+	@Operation(summary = "Cambiar el nombre de una sucursal")
 	@PatchMapping("/{branchId}/name")
 	Mono<BranchResponse> rename(@PathVariable UUID franchiseId, @PathVariable UUID branchId,
 			@Valid @RequestBody UpdateNameRequest request) {

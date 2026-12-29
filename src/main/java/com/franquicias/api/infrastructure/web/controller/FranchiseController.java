@@ -9,6 +9,8 @@ import com.franquicias.api.infrastructure.web.dto.FranchiseResponse;
 import com.franquicias.api.infrastructure.web.dto.TopStockProductResponse;
 import com.franquicias.api.infrastructure.web.dto.UpdateNameRequest;
 import com.franquicias.api.infrastructure.web.mapper.FranchiseDtoMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.hibernate.validator.constraints.Range;
@@ -28,6 +30,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Franquicias")
 @RestController
 @RequestMapping("/api/franchises")
 class FranchiseController {
@@ -42,6 +45,7 @@ class FranchiseController {
 		this.franchiseService = franchiseService;
 	}
 
+	@Operation(summary = "Agregar una franquicia")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	Mono<FranchiseResponse> create(@Valid @RequestBody CreateFranchiseRequest request) {
@@ -50,6 +54,7 @@ class FranchiseController {
 			.map(FranchiseDtoMapper::toResponse);
 	}
 
+	@Operation(summary = "Cambiar el nombre de una franquicia")
 	@PatchMapping("/{franchiseId}/name")
 	Mono<FranchiseResponse> rename(@PathVariable UUID franchiseId, @Valid @RequestBody UpdateNameRequest request) {
 		return franchiseService.rename(franchiseId, request.name())
@@ -58,6 +63,7 @@ class FranchiseController {
 	}
 
 	/** Devuelve la página solicitada; el total de resultados viaja en el encabezado X-Total-Count. */
+	@Operation(summary = "Consultar el producto con más stock de cada sucursal")
 	@GetMapping("/{franchiseId}/top-stock-products")
 	Mono<ResponseEntity<List<TopStockProductResponse>>> findTopStockProducts(@PathVariable UUID franchiseId,
 			@RequestParam(defaultValue = "0") @PositiveOrZero(message = "La página no puede ser negativa") int page,

@@ -2,6 +2,7 @@ package com.franquicias.api.infrastructure.persistence.repository;
 
 import java.util.UUID;
 
+import com.franquicias.api.domain.exception.DuplicateNameException;
 import com.franquicias.api.domain.model.Name;
 import com.franquicias.api.domain.model.PageResult;
 import com.franquicias.api.domain.model.Product;
@@ -11,6 +12,7 @@ import com.franquicias.api.domain.repository.ProductRepository;
 import com.franquicias.api.infrastructure.persistence.mapper.ProductEntityMapper;
 import reactor.core.publisher.Mono;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.r2dbc.core.R2dbcEntityTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -29,7 +31,9 @@ class ProductRepositoryImpl implements ProductRepository {
 	@Override
 	public Mono<Product> insert(Product product) {
 		// El id ya viene del dominio y save() lo trataría como una actualización.
-		return template.insert(ProductEntityMapper.toEntity(product)).map(ProductEntityMapper::toDomain);
+		return template.insert(ProductEntityMapper.toEntity(product))
+			.map(ProductEntityMapper::toDomain)
+			.onErrorMap(DuplicateKeyException.class, ex -> DuplicateNameException.product());
 	}
 
 	@Override
@@ -44,7 +48,9 @@ class ProductRepositoryImpl implements ProductRepository {
 
 	@Override
 	public Mono<Product> updateName(UUID franchiseId, UUID branchId, UUID id, Name name) {
-		return repository.updateName(franchiseId, branchId, id, name.value()).map(ProductEntityMapper::toDomain);
+		return repository.updateName(franchiseId, branchId, id, name.value())
+			.map(ProductEntityMapper::toDomain)
+			.onErrorMap(DuplicateKeyException.class, ex -> DuplicateNameException.product());
 	}
 
 	@Override
