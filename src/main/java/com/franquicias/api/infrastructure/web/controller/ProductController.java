@@ -8,6 +8,8 @@ import com.franquicias.api.infrastructure.web.dto.ProductResponse;
 import com.franquicias.api.infrastructure.web.dto.UpdateNameRequest;
 import com.franquicias.api.infrastructure.web.dto.UpdateStockRequest;
 import com.franquicias.api.infrastructure.web.mapper.ProductDtoMapper;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "Productos")
 @RestController
 @RequestMapping("/api/franchises/{franchiseId}/branches/{branchId}/products")
 class ProductController {
@@ -35,6 +38,7 @@ class ProductController {
 		this.productService = productService;
 	}
 
+	@Operation(summary = "Agregar un producto")
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	Mono<ProductResponse> add(@PathVariable UUID franchiseId, @PathVariable UUID branchId,
@@ -44,6 +48,7 @@ class ProductController {
 			.map(ProductDtoMapper::toResponse);
 	}
 
+	@Operation(summary = "Eliminar un producto")
 	@DeleteMapping("/{productId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	Mono<Void> remove(@PathVariable UUID franchiseId, @PathVariable UUID branchId, @PathVariable UUID productId) {
@@ -51,6 +56,7 @@ class ProductController {
 			.doOnSuccess(done -> log.info("Producto eliminado: id={}, sucursal={}", productId, branchId));
 	}
 
+	@Operation(summary = "Modificar el stock de un producto")
 	@PatchMapping("/{productId}/stock")
 	Mono<ProductResponse> changeStock(@PathVariable UUID franchiseId, @PathVariable UUID branchId,
 			@PathVariable UUID productId, @Valid @RequestBody UpdateStockRequest request) {
@@ -59,6 +65,7 @@ class ProductController {
 			.map(ProductDtoMapper::toResponse);
 	}
 
+	@Operation(summary = "Cambiar el nombre de un producto")
 	@PatchMapping("/{productId}/name")
 	Mono<ProductResponse> rename(@PathVariable UUID franchiseId, @PathVariable UUID branchId,
 			@PathVariable UUID productId, @Valid @RequestBody UpdateNameRequest request) {

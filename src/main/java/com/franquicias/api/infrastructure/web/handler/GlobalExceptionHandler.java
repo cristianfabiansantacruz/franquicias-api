@@ -3,6 +3,7 @@ package com.franquicias.api.infrastructure.web.handler;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.franquicias.api.domain.exception.DuplicateNameException;
 import com.franquicias.api.domain.exception.InvalidDataException;
 import com.franquicias.api.domain.exception.NotFoundException;
 import org.slf4j.Logger;
@@ -23,7 +24,7 @@ import org.springframework.web.server.ServerWebExchange;
 import org.springframework.web.server.ServerWebInputException;
 
 /**
- * Convierte las excepciones en respuestas con el formato estándar Problem Details (RFC 9457).
+ * Convierte las excepciones en respuestas con el formato estándar Problem Details.
  * La clase base resuelve los errores propios de HTTP, como 405 o 415.
  */
 @RestControllerAdvice
@@ -35,6 +36,12 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	ProblemDetail handleNotFound(NotFoundException ex) {
 		log.warn("Recurso no encontrado: {}", ex.getMessage());
 		return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+	}
+
+	@ExceptionHandler(DuplicateNameException.class)
+	ProblemDetail handleDuplicateName(DuplicateNameException ex) {
+		log.warn("Nombre repetido: {}", ex.getMessage());
+		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
 	}
 
 	@ExceptionHandler(InvalidDataException.class)
